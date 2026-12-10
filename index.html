@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f8">
+<meta name="theme-color" content="#11151c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
 <meta name="description" content="ORION 2.0 — tu espacio web personal">
 <link rel="manifest" href="manifest.json">
 <title>ORION 2.0</title>
 <style>
-:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--soft:#eef0f4;--text:#202633;--muted:#788191;--line:#e4e7ed;--accent:#536b91;--accent-soft:#e9eef6;--danger:#b84c55;--shadow:0 10px 30px rgba(25,35,52,.055)}
+:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--soft:#eef0f4;--text:#202633;--muted:#788191;--line:#e4e7ed;--accent:#536b91;--accent-soft:#e9eef6;--danger:#b84c55;--shadow:0 10px 30px rgba(25,35,52,.05)}
 [data-theme=dark]{color-scheme:dark;--bg:#11151c;--panel:#1a202a;--soft:#242c38;--text:#edf1f7;--muted:#9aa5b5;--line:#2b3442;--accent:#a9bfdf;--accent-soft:#29384d;--danger:#ef858d;--shadow:0 10px 30px rgba(0,0,0,.18)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
 button,input,select,textarea{font:inherit}button{cursor:pointer}
@@ -108,10 +109,15 @@ nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--pa
 <script>
 const $=s=>document.querySelector(s);
 const STORE='orion2_data';
-const defaults={favorites:[],history:[],scripts:[],quick:[{title:'Google',url:'https://www.google.com',icon:'G'},{title:'Bing',url:'https://www.bing.com',icon:'B'},{title:'Startpage',url:'https://www.startpage.com',icon:'S'}],engine:'google',theme:'light'};
+const defaults={favorites:[],history:[],scripts:[],quick:[{title:'Google',url:'https://www.google.com',icon:'G'},{title:'Bing',url:'https://www.bing.com',icon:'B'},{title:'Startpage',url:'https://www.startpage.com',icon:'S'}],engine:'google',theme:'dark'};
 let data=load();
 function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch(e){return structuredClone(defaults)}}
-function save(){localStorage.setItem(STORE,JSON.stringify(data));renderAll()}
+function updateBrowserTheme(){
+ const themeMeta=document.querySelector('meta[name="theme-color"]:not([media])');
+ if(themeMeta)themeMeta.setAttribute('content',data.theme==='dark'?'#11151c':'#f5f6f8');
+ document.querySelectorAll('meta[name="theme-color"][media]').forEach(meta=>meta.remove());
+}
+function save(){localStorage.setItem(STORE,JSON.stringify(data));renderAll();updateBrowserTheme()}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function normalizeUrl(v){v=v.trim();if(!/^https?:\/\//i.test(v))v='https://'+v;try{return new URL(v).href}catch(e){return null}}
 function isUrl(v){return /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}([/:?#].*)?$/i.test(v.trim())}
@@ -120,7 +126,7 @@ function engineUrl(q){const e=$('#engine').value;return ({google:'https://www.go
 function addHistory(title,url,type){data.history.unshift({title,url,type,date:Date.now()});data.history=data.history.slice(0,150);save()}
 function openUrl(url,title='Página'){const u=normalizeUrl(url);if(!u)return alert('Dirección no válida');addHistory(title||u,u,'visita');window.open(u,'_blank','noopener')}
 function search(){const q=$('#query').value.trim();if(!q)return;let url;if(isUrl(q)){url=normalizeUrl(q);addHistory(q,url,'visita')}else{url=engineUrl(q);addHistory(q,url,'búsqueda')}window.open(url,'_blank','noopener');$('#query').value=''}
-function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('#'+name+'View').classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('#'+name+'View').classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===name))}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showView(b.dataset.goto));
 $('#goBtn').onclick=search;$('#query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
@@ -134,49 +140,22 @@ function closeModal(){$('#modal').classList.remove('show')}
 $('#closeModal').onclick=closeModal;$('#modal').onclick=e=>{if(e.target===$('#modal'))closeModal()};
 function favoriteEditor(){modal('Guardar favorito',`<div class="fieldwrap"><label>Nombre</label><input class="field" id="favTitle" placeholder="Mi página"></div><div class="fieldwrap" style="margin-top:10px"><label>Dirección web</label><input class="field" id="favUrl" placeholder="https://ejemplo.com"></div><div class="btnrow"><button class="primary" id="saveFav">Guardar favorito</button></div>`);$('#saveFav').onclick=()=>{let title=$('#favTitle').value.trim(),url=normalizeUrl($('#favUrl').value);if(!title||!url)return alert('Completa un nombre y una dirección válida.');data.favorites.unshift({title,url});save();closeModal()}}
 $('#addFavorite').onclick=favoriteEditor;
-function scriptEditor(index=-1){const s=index>=0?data.scripts[index]:{name:'',domains:'',code:'// Escribe aquí tu código JavaScript\\n',enabled:false,permissions:[]};modal(index>=0?'Editar script':'Nuevo script',`
-<div class="fieldwrap"><label>Nombre del script</label><input class="field" id="sName" value="${esc(s.name)}" placeholder="Mi script"></div>
-<div class="fieldwrap" style="margin-top:10px"><label>Dominios permitidos (separados por coma)</label><input class="field" id="sDomains" value="${esc(s.domains)}" placeholder="ejemplo.com, *.ejemplo.org"></div>
-<div class="fieldwrap" style="margin-top:10px"><label>Código JavaScript</label><textarea class="field" id="sCode" spellcheck="false">${esc(s.code)}</textarea></div>
-<div class="fieldwrap" style="margin-top:10px"><label>Permisos declarados</label>
-<label class="checkrow"><input type="checkbox" id="pDomain" checked disabled> Acceso al dominio configurado</label>
-<label class="checkrow"><input type="checkbox" id="pStorage" ${s.permissions.includes('Almacenamiento')?'checked':''}> Almacenamiento local</label>
-<label class="checkrow"><input type="checkbox" id="pNetwork" ${s.permissions.includes('Solicitudes de red')?'checked':''}> Solicitudes de red</label>
-<label class="checkrow"><input type="checkbox" id="pClipboard" ${s.permissions.includes('Portapapeles')?'checked':''}> Portapapeles</label>
-<label class="checkrow"><input type="checkbox" id="pOther" ${s.permissions.includes('Otras capacidades')?'checked':''}> Otras capacidades</label></div>
-<label class="checkrow"><input type="checkbox" id="sEnabled" ${s.enabled?'checked':''}> Activar este script (configuración guardada)</label>
-<div class="note">Los permisos son declaraciones de configuración en esta versión. El código no se ejecuta automáticamente en páginas externas.</div>
-<div class="btnrow"><button class="primary" id="saveScript">Guardar script</button><button class="ghost" id="cancelScript">Cancelar</button></div>`);
-$('#cancelScript').onclick=closeModal;$('#saveScript').onclick=()=>{const name=$('#sName').value.trim(),domains=$('#sDomains').value.trim(),code=$('#sCode').value;if(!name)return alert('Escribe un nombre.');const permissions=['Acceso al dominio configurado'];[['pStorage','Almacenamiento'],['pNetwork','Solicitudes de red'],['pClipboard','Portapapeles'],['pOther','Otras capacidades']].forEach(([id,label])=>{if($('#'+id).checked)permissions.push(label)});const item={name,domains,code,permissions,enabled:$('#sEnabled').checked,updated:Date.now()};if(index>=0)data.scripts[index]=item;else data.scripts.unshift(item);save();closeModal()}}
+function scriptEditor(index=-1){const s=index>=0?data.scripts[index]:{name:'',domains:'',code:'// Escribe aquí tu código JavaScript\n',enabled:false,permissions:[]};modal(index>=0?'Editar script':'Nuevo script',`<div class="fieldwrap"><label>Nombre del script</label><input class="field" id="sName" value="${esc(s.name)}" placeholder="Mi script"></div><div class="fieldwrap" style="margin-top:10px"><label>Dominios permitidos (separados por coma)</label><input class="field" id="sDomains" value="${esc(s.domains)}" placeholder="ejemplo.com, *.ejemplo.org"></div><div class="fieldwrap" style="margin-top:10px"><label>Código JavaScript</label><textarea class="field" id="sCode" spellcheck="false">${esc(s.code)}</textarea></div><div class="fieldwrap" style="margin-top:10px"><label>Permisos declarados</label><label class="checkrow"><input type="checkbox" id="pDomain" checked disabled> Acceso al dominio configurado</label><label class="checkrow"><input type="checkbox" id="pStorage" ${s.permissions.includes('Almacenamiento')?'checked':''}> Almacenamiento local</label><label class="checkrow"><input type="checkbox" id="pNetwork" ${s.permissions.includes('Solicitudes de red')?'checked':''}> Solicitudes de red</label><label class="checkrow"><input type="checkbox" id="pClipboard" ${s.permissions.includes('Portapapeles')?'checked':''}> Portapapeles</label><label class="checkrow"><input type="checkbox" id="pOther" ${s.permissions.includes('Otras capacidades')?'checked':''}> Otras capacidades</label></div><label class="checkrow"><input type="checkbox" id="sEnabled" ${s.enabled?'checked':''}> Activar este script (configuración guardada)</label><div class="note">Los permisos son declaraciones de configuración en esta versión. El código no se ejecuta automáticamente en páginas externas.</div><div class="btnrow"><button class="primary" id="saveScript">Guardar script</button><button class="ghost" id="cancelScript">Cancelar</button></div>`);$('#cancelScript').onclick=closeModal;$('#saveScript').onclick=()=>{const name=$('#sName').value.trim(),domains=$('#sDomains').value.trim(),code=$('#sCode').value;if(!name)return alert('Escribe un nombre.');const permissions=['Acceso al dominio configurado'];[['pStorage','Almacenamiento'],['pNetwork','Solicitudes de red'],['pClipboard','Portapapeles'],['pOther','Otras capacidades']].forEach(([id,label])=>{$('#'+id).checked&&permissions.push(label)});const item={name,domains,code,enabled:$('#sEnabled').checked,permissions,updated:Date.now()};index>=0?data.scripts[index]=item:data.scripts.unshift(item);save();closeModal()}}
 $('#newScript').onclick=()=>scriptEditor();
-$('#addQuick').onclick=()=>{modal('Añadir acceso rápido',`<div class="fieldwrap"><label>Nombre</label><input class="field" id="qTitle" placeholder="Mi sitio"></div><div class="fieldwrap" style="margin-top:10px"><label>Dirección</label><input class="field" id="qUrl" placeholder="https://ejemplo.com"></div><div class="btnrow"><button class="primary" id="saveQuick">Añadir</button></div>`);$('#saveQuick').onclick=()=>{let title=$('#qTitle').value.trim(),url=normalizeUrl($('#qUrl').value);if(!title||!url)return alert('Completa los datos.');data.quick.push({title,url,icon:title.slice(0,1).toUpperCase()});save();closeModal()}};
+$('#addQuick').onclick=()=>{modal('Añadir acceso rápido',`<div class="fieldwrap"><label>Nombre</label><input class="field" id="qTitle" placeholder="Mi sitio"></div><div class="fieldwrap" style="margin-top:10px"><label>Dirección web</label><input class="field" id="qUrl" placeholder="https://ejemplo.com"></div><div class="btnrow"><button class="primary" id="saveQuick">Añadir</button></div>`);$('#saveQuick').onclick=()=>{let title=$('#qTitle').value.trim(),url=normalizeUrl($('#qUrl').value);if(!title||!url)return alert('Completa los datos.');data.quick.push({title,url,icon:title.slice(0,1).toUpperCase()});save();closeModal()}};
 $('#clearHistory').onclick=()=>{if(confirm('¿Borrar todo el historial?')){data.history=[];save()}};
 function setTheme(t){data.theme=t;save()}$('#themeBtn').onclick=()=>setTheme(data.theme==='light'?'dark':'light');$('#themeSelect').onchange=e=>setTheme(e.target.value);$('#defaultEngine').onchange=e=>{data.engine=e.target.value;save()};
 $('#exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='orion-2-backup.json';a.click();URL.revokeObjectURL(a.href)};
 $('#importData').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());data={...defaults,...d};save();alert('Datos importados.')}catch(err){alert('El archivo no es válido.')}};
 
-// El navegador solo dispara este evento cuando la app cumple los requisitos de instalación.
 let deferredInstallPrompt=null;
 const installBtn=$('#installBtn');
-window.addEventListener('beforeinstallprompt',event=>{
- event.preventDefault();
- deferredInstallPrompt=event;
- installBtn.hidden=false;
-});
-installBtn.addEventListener('click',async()=>{
- if(!deferredInstallPrompt)return;
- const promptEvent=deferredInstallPrompt;
- deferredInstallPrompt=null;
- installBtn.hidden=true;
- await promptEvent.prompt();
- await promptEvent.userChoice;
-});
-window.addEventListener('appinstalled',()=>{
- deferredInstallPrompt=null;
- installBtn.hidden=true;
-});
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;installBtn.hidden=false});
+installBtn.addEventListener('click',async()=>{if(!deferredInstallPrompt)return;const promptEvent=deferredInstallPrompt;deferredInstallPrompt=null;installBtn.hidden=true;await promptEvent.prompt();await promptEvent.userChoice});
+window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;installBtn.hidden=true});
 
 renderAll();
+updateBrowserTheme();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body></html>
