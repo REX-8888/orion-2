@@ -1,0 +1,10 @@
+{
+  "name": "ORION 2.0",
+  "short_name": "ORION",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#f5f6f8",
+  "description": "Tu espacio web personal"
+}

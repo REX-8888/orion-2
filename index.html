@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="description" content="ORION 2.0 — tu espacio web personal">
+<link rel="manifest" href="manifest.json">
+<title>ORION 2.0</title>
+<style>
+:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--soft:#eef0f4;--text:#202633;--muted:#788191;--line:#e4e7ed;--accent:#536b91;--accent-soft:#e9eef6;--danger:#b84c55;--shadow:0 10px 30px rgba(25,35,52,.055)}
+[data-theme=dark]{color-scheme:dark;--bg:#11151c;--panel:#1a202a;--soft:#242c38;--text:#edf1f7;--muted:#9aa5b5;--line:#2b3442;--accent:#a9bfdf;--accent-soft:#29384d;--danger:#ef858d;--shadow:0 10px 30px rgba(0,0,0,.18)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:900px;margin:auto;padding:20px 18px 100px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 26px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:40px;height:40px;border-radius:13px;background:#202b3a;color:#dce6f4;display:grid;place-items:center;font-size:21px}
+.brand strong{letter-spacing:.17em;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:2px}
+.iconbtn,.ghost{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 12px}
+h1{font-size:26px;letter-spacing:-.04em;margin:0 0 5px}h2{font-size:18px;letter-spacing:-.02em;margin:0}
+.sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+.searchbox{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:10px;box-shadow:var(--shadow)}
+.searchrow{display:flex;gap:8px;align-items:center}.searchrow input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);padding:9px 7px}
+.primary{background:var(--accent);color:white;border:0;border-radius:12px;padding:11px 15px;font-weight:600}.search-options{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:7px;padding:9px 7px 0;color:var(--muted);font-size:12px}
+select,.field{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px;width:100%;outline-color:var(--accent)}
+.search-options select{border:0;padding:4px 8px;width:auto;font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:27px 0 12px}.linkbtn{border:0;background:transparent;color:var(--accent);font-weight:600;padding:7px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tile{border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:15px 8px;text-align:center;color:var(--text);min-width:0}.tile .symbol{font-size:21px;display:block;margin-bottom:5px}.tile span:last-child{font-size:12px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:11px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0;padding-bottom:0}.item:first-child{padding-top:0}
+.item-main{min-width:0;flex:1}.item-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item-meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.pill{font-size:11px;padding:5px 8px;border-radius:20px;background:var(--soft);color:var(--muted)}.pill.on{background:#e4f2e9;color:#32734a}[data-theme=dark] .pill.on{background:#203a2c;color:#9bd6ac}
+.actions{display:flex;gap:6px}.mini{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:9px;padding:7px 9px;font-size:12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))}
+.navinner{width:min(900px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.navbtn{border:0;background:transparent;color:var(--muted);padding:7px 2px;border-radius:11px;font-size:10px}.navbtn b{display:block;font-size:18px;font-weight:400;margin-bottom:2px}.navbtn.active{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.view{display:none}.view.active{display:block}.empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:13px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.fieldwrap{display:flex;flex-direction:column;gap:6px}.fieldwrap label{font-size:12px;color:var(--muted)}textarea.field{min-height:220px;resize:vertical;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;line-height:1.5}
+.checkrow{display:flex;align-items:center;gap:8px;color:var(--text);font-size:13px;padding:7px 0}.checkrow input{accent-color:var(--accent)}
+.modal{position:fixed;inset:0;background:rgba(10,15,22,.48);display:none;align-items:flex-end;justify-content:center;z-index:10;padding:12px}.modal.show{display:flex}.sheet{width:min(650px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:19px;box-shadow:var(--shadow)}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btnrow button{flex:1}.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.note{background:var(--accent-soft);border-radius:12px;padding:11px 12px;color:var(--muted);font-size:12px;margin:12px 0}
+.settingsrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.settingsrow:last-child{border:0}
+@media(min-width:650px){.app{padding-top:30px}.modal{align-items:center}.tiles{gap:13px}.tile{padding:19px}}
+@media(max-width:430px){.formgrid{grid-template-columns:1fr}.app{padding-left:14px;padding-right:14px}.tiles{gap:7px}.tile{padding:13px 4px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">✧</div><div><strong>ORION</strong><small>PERSONAL WEB SPACE · 2.0</small></div></div>
+ <button class="iconbtn" id="themeBtn" aria-label="Cambiar tema">◐</button>
+</header>
+
+<main>
+<section class="view active" id="homeView">
+ <h1>Tu espacio web.</h1><p class="sub">Todo lo que necesitas, en un solo lugar.</p>
+ <div class="searchbox">
+  <div class="searchrow"><span style="color:var(--muted)">⌕</span><input id="query" placeholder="Buscar o escribir una dirección..." autocomplete="off"><button class="primary" id="goBtn">Ir</button></div>
+  <div class="search-options"><span>BUSCADOR</span><select id="engine"><option value="google">Google</option><option value="bing">Bing</option><option value="startpage">Startpage</option><option value="duckduckgo">DuckDuckGo</option></select></div>
+ </div>
+ <div class="section-head"><h2>Accesos rápidos</h2><button class="linkbtn" id="addQuick">+ Añadir</button></div>
+ <div class="tiles" id="quickTiles"></div>
+ <div class="section-head"><h2>Actividad reciente</h2><button class="linkbtn" data-goto="history">Ver todo</button></div>
+ <div class="panel" id="recentList"></div>
+ <div class="note">ORION es tu panel personal. Los datos se guardan localmente en este dispositivo.</div>
+</section>
+
+<section class="view" id="favoritesView">
+ <div class="section-head"><div><h1>Favoritos</h1><p class="sub">Tus páginas guardadas.</p></div><button class="primary" id="addFavorite">+ Guardar</button></div>
+ <div class="panel" id="favoritesList"></div>
+</section>
+
+<section class="view" id="scriptsView">
+ <div class="section-head"><div><h1>Scripts</h1><p class="sub">Administra tus herramientas web.</p></div><button class="primary" id="newScript">+ Crear</button></div>
+ <div class="note">Los scripts se almacenan y administran aquí. La ejecución automática en páginas externas requiere una versión con motor de navegación controlado por ORION.</div>
+ <div id="scriptsList"></div>
+</section>
+
+<section class="view" id="historyView">
+ <div class="section-head"><div><h1>Historial</h1><p class="sub">Búsquedas y páginas abiertas desde ORION.</p></div><button class="linkbtn" id="clearHistory">Borrar todo</button></div>
+ <div class="panel" id="historyList"></div>
+</section>
+
+<section class="view" id="settingsView">
+ <h1>Ajustes</h1><p class="sub">Personaliza tu espacio.</p>
+ <div class="panel">
+  <div class="settingsrow"><div><b>Apariencia</b><div class="item-meta">Tema claro u oscuro</div></div><select id="themeSelect" style="width:auto"><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>
+  <div class="settingsrow"><div><b>Buscador predeterminado</b><div class="item-meta">Se usará en la página de inicio</div></div><select id="defaultEngine" style="width:auto"><option value="google">Google</option><option value="bing">Bing</option><option value="startpage">Startpage</option><option value="duckduckgo">DuckDuckGo</option></select></div>
+  <div class="settingsrow"><div><b>Exportar datos</b><div class="item-meta">Descarga favoritos, scripts y ajustes</div></div><button class="mini" id="exportData">Exportar</button></div>
+  <div class="settingsrow"><div><b>Importar datos</b><div class="item-meta">Restaurar una copia JSON</div></div><button class="mini" id="importData">Importar</button><input type="file" id="importFile" accept="application/json" hidden></div>
+ </div>
+ <div class="note">Privacidad: los datos de ORION permanecen en el almacenamiento local del navegador. Borrar los datos del sitio puede eliminarlos.</div>
+</section>
+</main>
+</div>
+
+<nav><div class="navinner">
+ <button class="navbtn active" data-view="home"><b>⌂</b>Inicio</button>
+ <button class="navbtn" data-view="scripts"><b>⌘</b>Scripts</button>
+ <button class="navbtn" data-view="favorites"><b>☆</b>Favoritos</button>
+ <button class="navbtn" data-view="history"><b>◷</b>Historial</button>
+ <button class="navbtn" data-view="settings"><b>⚙</b>Ajustes</button>
+</div></nav>
+
+<div class="modal" id="modal"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Editar</h2><button class="iconbtn" id="closeModal">✕</button></div><div id="modalBody"></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const STORE='orion2_data';
+const defaults={favorites:[],history:[],scripts:[],quick:[{title:'Google',url:'https://www.google.com',icon:'G'},{title:'Bing',url:'https://www.bing.com',icon:'B'},{title:'Startpage',url:'https://www.startpage.com',icon:'S'}],engine:'google',theme:'light'};
+let data=load();
+function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch(e){return structuredClone(defaults)}}
+function save(){localStorage.setItem(STORE,JSON.stringify(data));renderAll()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizeUrl(v){v=v.trim();if(!/^https?:\/\//i.test(v))v='https://'+v;try{return new URL(v).href}catch(e){return null}}
+function isUrl(v){return /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}([/:?#].*)?$/i.test(v.trim())}
+function domainOf(url){try{return new URL(url).hostname}catch(e){return ''}}
+function engineUrl(q){const e=$('#engine').value;return ({google:'https://www.google.com/search?q=',bing:'https://www.bing.com/search?q=',startpage:'https://www.startpage.com/sp/search?query=',duckduckgo:'https://duckduckgo.com/?q='})[e]+encodeURIComponent(q)}
+function addHistory(title,url,type){data.history.unshift({title,url,type,date:Date.now()});data.history=data.history.slice(0,150);save()}
+function openUrl(url,title='Página'){const u=normalizeUrl(url);if(!u)return alert('Dirección no válida');addHistory(title||u,u,'visita');window.open(u,'_blank','noopener')}
+function search(){const q=$('#query').value.trim();if(!q)return;let url;if(isUrl(q)){url=normalizeUrl(q);addHistory(q,url,'visita')}else{url=engineUrl(q);addHistory(q,url,'búsqueda')}window.open(url,'_blank','noopener');$('#query').value=''}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('#'+name+'View').classList.add('active');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>showView(b.dataset.goto));
+$('#goBtn').onclick=search;$('#query').addEventListener('keydown',e=>{if(e.key==='Enter')search()});
+function renderQuick(){$('#quickTiles').innerHTML=data.quick.map((q,i)=>`<button class="tile" data-quick="${i}"><span class="symbol">${esc(q.icon||'↗')}</span><span>${esc(q.title)}</span></button>`).join('');document.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>openUrl(data.quick[+b.dataset.quick].url,data.quick[+b.dataset.quick].title))}
+function renderFavorites(){$('#favoritesList').innerHTML=data.favorites.length?data.favorites.map((f,i)=>`<div class="item"><div class="item-main"><div class="item-title">${esc(f.title)}</div><div class="item-meta">${esc(f.url)}</div></div><div class="actions"><button class="mini" data-openfav="${i}">Abrir</button><button class="mini danger" data-delfav="${i}">×</button></div></div>`).join(''):'<div class="empty">Todavía no guardaste favoritos.</div>';document.querySelectorAll('[data-openfav]').forEach(b=>b.onclick=()=>openUrl(data.favorites[+b.dataset.openfav].url,data.favorites[+b.dataset.openfav].title));document.querySelectorAll('[data-delfav]').forEach(b=>b.onclick=()=>{data.favorites.splice(+b.dataset.delfav,1);save()})}
+function renderHistory(){const html=data.history.map((h,i)=>`<div class="item"><div class="item-main"><div class="item-title">${esc(h.title)}</div><div class="item-meta">${esc(h.type)} · ${new Date(h.date).toLocaleString()}</div></div><button class="mini" data-openhist="${i}">Abrir</button></div>`).join('');$('#historyList').innerHTML=html||'<div class="empty">Tu historial aparecerá aquí.</div>';$('#recentList').innerHTML=data.history.slice(0,4).map(h=>`<div class="item"><div class="item-main"><div class="item-title">${esc(h.title)}</div><div class="item-meta">${esc(h.type)}</div></div></div>`).join('')||'<div class="empty">Aún no hay actividad.</div>';document.querySelectorAll('[data-openhist]').forEach(b=>b.onclick=()=>openUrl(data.history[+b.dataset.openhist].url,data.history[+b.dataset.openhist].title))}
+function renderScripts(){$('#scriptsList').innerHTML=data.scripts.length?data.scripts.map((s,i)=>`<div class="panel"><div class="item" style="padding-top:0"><div class="item-main"><div class="item-title">${esc(s.name)}</div><div class="item-meta">${esc(s.domains||'Sin dominio definido')}</div></div><span class="pill ${s.enabled?'on':''}">${s.enabled?'Activo':'Pausado'}</span></div><div class="item-meta" style="margin:10px 0">Permisos: ${esc((s.permissions||[]).join(', ')||'Ninguno declarado')}</div><div class="actions"><button class="mini" data-toggle="${i}">${s.enabled?'Desactivar':'Activar'}</button><button class="mini" data-edit="${i}">Editar</button><button class="mini danger" data-del="${i}">Eliminar</button></div></div>`).join(''):'<div class="panel empty">No tienes scripts todavía. Crea el primero para empezar.</div>';document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{data.scripts[+b.dataset.toggle].enabled=!data.scripts[+b.dataset.toggle].enabled;save()});document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>scriptEditor(+b.dataset.edit));document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('¿Eliminar este script?')){data.scripts.splice(+b.dataset.del,1);save()}})}
+function renderAll(){renderQuick();renderFavorites();renderHistory();renderScripts();$('#engine').value=data.engine;$('#defaultEngine').value=data.engine;$('#themeSelect').value=data.theme;document.documentElement.dataset.theme=data.theme}
+function modal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#modal').classList.add('show')}
+function closeModal(){$('#modal').classList.remove('show')}
+$('#closeModal').onclick=closeModal;$('#modal').onclick=e=>{if(e.target===$('#modal'))closeModal()};
+function favoriteEditor(){modal('Guardar favorito',`<div class="fieldwrap"><label>Nombre</label><input class="field" id="favTitle" placeholder="Mi página"></div><div class="fieldwrap" style="margin-top:10px"><label>Dirección web</label><input class="field" id="favUrl" placeholder="https://ejemplo.com"></div><div class="btnrow"><button class="primary" id="saveFav">Guardar favorito</button></div>`);$('#saveFav').onclick=()=>{let title=$('#favTitle').value.trim(),url=normalizeUrl($('#favUrl').value);if(!title||!url)return alert('Completa un nombre y una dirección válida.');data.favorites.unshift({title,url});save();closeModal()}}
+$('#addFavorite').onclick=favoriteEditor;
+function scriptEditor(index=-1){const s=index>=0?data.scripts[index]:{name:'',domains:'',code:'// Escribe aquí tu código JavaScript\\n',enabled:false,permissions:[]};modal(index>=0?'Editar script':'Nuevo script',`
+<div class="fieldwrap"><label>Nombre del script</label><input class="field" id="sName" value="${esc(s.name)}" placeholder="Mi script"></div>
+<div class="fieldwrap" style="margin-top:10px"><label>Dominios permitidos (separados por coma)</label><input class="field" id="sDomains" value="${esc(s.domains)}" placeholder="ejemplo.com, *.ejemplo.org"></div>
+<div class="fieldwrap" style="margin-top:10px"><label>Código JavaScript</label><textarea class="field" id="sCode" spellcheck="false">${esc(s.code)}</textarea></div>
+<div class="fieldwrap" style="margin-top:10px"><label>Permisos declarados</label>
+<label class="checkrow"><input type="checkbox" id="pDomain" checked disabled> Acceso al dominio configurado</label>
+<label class="checkrow"><input type="checkbox" id="pStorage" ${s.permissions.includes('Almacenamiento')?'checked':''}> Almacenamiento local</label>
+<label class="checkrow"><input type="checkbox" id="pNetwork" ${s.permissions.includes('Solicitudes de red')?'checked':''}> Solicitudes de red</label>
+<label class="checkrow"><input type="checkbox" id="pClipboard" ${s.permissions.includes('Portapapeles')?'checked':''}> Portapapeles</label>
+<label class="checkrow"><input type="checkbox" id="pOther" ${s.permissions.includes('Otras capacidades')?'checked':''}> Otras capacidades</label></div>
+<label class="checkrow"><input type="checkbox" id="sEnabled" ${s.enabled?'checked':''}> Activar este script (configuración guardada)</label>
+<div class="note">Los permisos son declaraciones de configuración en esta versión. El código no se ejecuta automáticamente en páginas externas.</div>
+<div class="btnrow"><button class="primary" id="saveScript">Guardar script</button><button class="ghost" id="cancelScript">Cancelar</button></div>`);
+$('#cancelScript').onclick=closeModal;$('#saveScript').onclick=()=>{const name=$('#sName').value.trim(),domains=$('#sDomains').value.trim(),code=$('#sCode').value;if(!name)return alert('Escribe un nombre.');const permissions=['Acceso al dominio configurado'];[['pStorage','Almacenamiento'],['pNetwork','Solicitudes de red'],['pClipboard','Portapapeles'],['pOther','Otras capacidades']].forEach(([id,label])=>{if($('#'+id).checked)permissions.push(label)});const item={name,domains,code,permissions,enabled:$('#sEnabled').checked,updated:Date.now()};if(index>=0)data.scripts[index]=item;else data.scripts.unshift(item);save();closeModal()}}
+$('#newScript').onclick=()=>scriptEditor();
+$('#addQuick').onclick=()=>{modal('Añadir acceso rápido',`<div class="fieldwrap"><label>Nombre</label><input class="field" id="qTitle" placeholder="Mi sitio"></div><div class="fieldwrap" style="margin-top:10px"><label>Dirección</label><input class="field" id="qUrl" placeholder="https://ejemplo.com"></div><div class="btnrow"><button class="primary" id="saveQuick">Añadir</button></div>`);$('#saveQuick').onclick=()=>{let title=$('#qTitle').value.trim(),url=normalizeUrl($('#qUrl').value);if(!title||!url)return alert('Completa los datos.');data.quick.push({title,url,icon:title.slice(0,1).toUpperCase()});save();closeModal()}};
+$('#clearHistory').onclick=()=>{if(confirm('¿Borrar todo el historial?')){data.history=[];save()}};
+function setTheme(t){data.theme=t;save()}$('#themeBtn').onclick=()=>setTheme(data.theme==='light'?'dark':'light');$('#themeSelect').onchange=e=>setTheme(e.target.value);$('#defaultEngine').onchange=e=>{data.engine=e.target.value;save()};
+$('#exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='orion-2-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('#importData').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());data={...defaults,...d};save();alert('Datos importados.')}catch(err){alert('El archivo no es válido.')}};
+renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
