@@ -16,6 +16,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 26px}
 .brand{display:flex;align-items:center;gap:11px}.logo{width:40px;height:40px;border-radius:13px;background:#202b3a;color:#dce6f4;display:grid;place-items:center;font-size:21px}
 .brand strong{letter-spacing:.17em;font-size:15px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.16em;margin-top:2px}
+.header-actions{display:flex;align-items:center;gap:8px}.install-btn{white-space:nowrap}
 .iconbtn,.ghost{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 12px}
 h1{font-size:26px;letter-spacing:-.04em;margin:0 0 5px}h2{font-size:18px;letter-spacing:-.02em;margin:0}
 .sub{color:var(--muted);margin:0 0 20px;font-size:13px}
@@ -41,14 +42,14 @@ nav{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--pa
 .note{background:var(--accent-soft);border-radius:12px;padding:11px 12px;color:var(--muted);font-size:12px;margin:12px 0}
 .settingsrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.settingsrow:last-child{border:0}
 @media(min-width:650px){.app{padding-top:30px}.modal{align-items:center}.tiles{gap:13px}.tile{padding:19px}}
-@media(max-width:430px){.formgrid{grid-template-columns:1fr}.app{padding-left:14px;padding-right:14px}.tiles{gap:7px}.tile{padding:13px 4px}}
+@media(max-width:430px){.formgrid{grid-template-columns:1fr}.app{padding-left:14px;padding-right:14px}.tiles{gap:7px}.tile{padding:13px 4px}.install-btn{padding:9px 10px;font-size:13px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
  <div class="brand"><div class="logo">✧</div><div><strong>ORION</strong><small>PERSONAL WEB SPACE · 2.0</small></div></div>
- <button class="iconbtn" id="themeBtn" aria-label="Cambiar tema">◐</button>
+ <div class="header-actions"><button class="primary install-btn" id="installBtn" type="button" hidden>Instalar app</button><button class="iconbtn" id="themeBtn" aria-label="Cambiar tema">◐</button></div>
 </header>
 
 <main>
@@ -153,6 +154,28 @@ $('#clearHistory').onclick=()=>{if(confirm('¿Borrar todo el historial?')){data.
 function setTheme(t){data.theme=t;save()}$('#themeBtn').onclick=()=>setTheme(data.theme==='light'?'dark':'light');$('#themeSelect').onchange=e=>setTheme(e.target.value);$('#defaultEngine').onchange=e=>{data.engine=e.target.value;save()};
 $('#exportData').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='orion-2-backup.json';a.click();URL.revokeObjectURL(a.href)};
 $('#importData').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());data={...defaults,...d};save();alert('Datos importados.')}catch(err){alert('El archivo no es válido.')}};
+
+// El navegador solo dispara este evento cuando la app cumple los requisitos de instalación.
+let deferredInstallPrompt=null;
+const installBtn=$('#installBtn');
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ installBtn.hidden=false;
+});
+installBtn.addEventListener('click',async()=>{
+ if(!deferredInstallPrompt)return;
+ const promptEvent=deferredInstallPrompt;
+ deferredInstallPrompt=null;
+ installBtn.hidden=true;
+ await promptEvent.prompt();
+ await promptEvent.userChoice;
+});
+window.addEventListener('appinstalled',()=>{
+ deferredInstallPrompt=null;
+ installBtn.hidden=true;
+});
+
 renderAll();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
