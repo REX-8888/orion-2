@@ -1,5 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#202b3a"/>
-  <path d="M256 82 291 207 416 256 291 305 256 430 221 305 96 256 221 207Z" fill="#dce6f4"/>
-  <circle cx="256" cy="256" r="34" fill="#a9bfdf"/>
+  <defs>
+    <radialGradient id="core" cx="38%" cy="32%" r="72%">
+      <stop offset="0" stop-color="#b9ffff"/>
+      <stop offset="0.28" stop-color="#43e7ff"/>
+      <stop offset="1" stop-color="#176bff"/>
+    </radialGradient>
+    <linearGradient id="orbit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a9fbff"/>
+      <stop offset="0.52" stop-color="#48dfff"/>
+      <stop offset="1" stop-color="#8875ff"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#175cff" stop-opacity="0"/>
+      <stop offset="0.52" stop-color="#4beaff" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#b5ffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed black background for Android adaptive/maskable icons. -->
+  <rect width="512" height="512" fill="#03050b"/>
+  <circle cx="256" cy="256" r="190" fill="#07101d"/>
+  <circle cx="256" cy="256" r="188" fill="none" stroke="#10283a" stroke-width="2"/>
+
+  <!-- Subtle star field -->
+  <g fill="#a8f5ff">
+    <circle cx="153" cy="151" r="3" opacity=".8"/>
+    <circle cx="360" cy="164" r="2.5" opacity=".7"/>
+    <circle cx="139" cy="326" r="2" opacity=".65"/>
+    <circle cx="375" cy="335" r="3" opacity=".8"/>
+    <circle cx="320" cy="119" r="1.8" opacity=".6"/>
+    <circle cx="189" cy="390" r="2" opacity=".55"/>
+  </g>
+
+  <!-- Central energy core and orbital rings stay within the Android safe zone. -->
+  <path d="M116 281 396 231" fill="none" stroke="url(#beam)" stroke-width="3"/>
+  <ellipse cx="256" cy="256" rx="142" ry="57" transform="rotate(-28 256 256)" fill="none" stroke="url(#orbit)" stroke-width="9"/>
+  <ellipse cx="256" cy="256" rx="112" ry="132" transform="rotate(34 256 256)" fill="none" stroke="#377fff" stroke-width="3" opacity=".72"/>
+  <circle cx="256" cy="256" r="67" fill="#071827" stroke="#54eaff" stroke-width="3"/>
+  <circle cx="256" cy="256" r="52" fill="url(#core)"/>
+  <path d="m245 218-18 43h25l-9 33 43-53h-27l14-23z" fill="#f1ffff"/>
+  <circle cx="365" cy="199" r="9" fill="#b9ffff"/>
+  <circle cx="147" cy="312" r="6" fill="#8c83ff"/>
 </svg>
